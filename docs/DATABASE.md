@@ -1,7 +1,7 @@
 # MediConnect — Database Specification & Schema
 
 > **Document Status**: Finalized Architecture (PostgreSQL via Prisma ORM on Express Backend)  
-> **Last Updated**: 2026-10-12  
+> **Last Updated**: 2026-12-07  
 > **Location**: `backend/prisma/schema.prisma`
 
 ---
@@ -76,11 +76,47 @@ In MediConnect's monorepo architecture, the database and ORM reside exclusively 
    - `verifiedAt`: DateTime (Nullable)
    - `createdAt`, `updatedAt`: DateTime
 
+5. **AvailabilityRule** (Phase 3):
+   - `id`: UUID (Primary Key)
+   - `doctorProfileId`: UUID (Foreign Key -> `DoctorProfile.id`, Cascade Delete)
+   - `dayOfWeek`: Integer (`0`–`6`), `startTime` (`HH:MM`), `endTime` (`HH:MM`), `slotDurationMinutes` (Default: `30`), `isActive` (Default: `true`)
+
+6. **AvailabilityOverride** (Phase 3):
+   - `id`: UUID (Primary Key)
+   - `doctorProfileId`: UUID (Foreign Key -> `DoctorProfile.id`, Cascade Delete)
+   - `date`: Date (`@@unique([doctorProfileId, date])`), `isAvailable`, `startTime`, `endTime`, `reason`
+
+7. **Appointment** (Phase 3):
+   - `id`: UUID (Primary Key)
+   - `patientProfileId` -> `PatientProfile.id`, `doctorProfileId` -> `DoctorProfile.id`
+   - `startTime`, `endTime`, `consultationType` (`VIDEO` | `IN_PERSON`), `status` (`REQUESTED`, `CONFIRMED`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, `NO_SHOW`), `reason`, `cancelReason`, `cancelledByUserId`, `reminderSentAt`
+   - Partial Unique Index: `Appointment_active_slot_unique_idx` on `(doctorProfileId, startTime)` where `status IN ('REQUESTED', 'CONFIRMED', 'IN_PROGRESS')`
+
+8. **Notification** (Phase 3):
+   - `id`: UUID (Primary Key)
+   - `userId` -> `User.id`, `appointmentId` -> `Appointment.id` (Nullable, SetNull)
+   - `type`: Enum (`APPOINTMENT_REQUESTED`, `APPOINTMENT_CONFIRMED`, `APPOINTMENT_CANCELLED`, `APPOINTMENT_RESCHEDULED`, `APPOINTMENT_REMINDER`, `SYSTEM`)
+   - `title`, `message`, `isRead`, `readAt`, `emailSent`, `createdAt`
+
+9. **ConsultationSession** (Phase 4):
+   - `id`: UUID (Primary Key)
+   - `appointmentId`: UUID (Unique, Foreign Key -> `Appointment.id`, Cascade Delete)
+   - `roomId`: String (Unique room identifier `mc-*`)
+   - `status`: Enum (`WAITING`, `IN_PROGRESS`, `COMPLETED`)
+   - `patientJoinedAt`, `doctorJoinedAt`, `startedAt`, `endedAt`: DateTime (Nullable)
+   - `chiefComplaint`, `doctorNotes`, `diagnosisSummary`, `recommendations`, `followUpDate`
+
+10. **ConsultationMessage** (Phase 4):
+    - `id`: UUID (Primary Key)
+    - `consultationSessionId`: UUID (Foreign Key -> `ConsultationSession.id`, Cascade Delete)
+    - `senderUserId`: UUID (Foreign Key -> `User.id`, Cascade Delete)
+    - `senderName`, `senderRole` (`Role`), `content`, `createdAt`
+
 ---
 
 ## 3. Migration and Connection Rules
 
 - Migrations are tracked in `backend/prisma/migrations/`.
 - `db push` is forbidden as a substitute for production migrations.
-- Baseline migration `20261012142151_init` was successfully generated and applied to the live Supabase PostgreSQL database.
+- Applied migrations: `20261012142151_init`, `20261207084716_phase3_appointments_notifications`, and `20261207091555_phase4_online_consultations`.
 - Database connectivity verified with IPv4 Session Pooler (`aws-0-ap-south-1.pooler.supabase.com:5432`).

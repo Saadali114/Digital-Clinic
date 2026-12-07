@@ -4,6 +4,124 @@ This document maintains a chronological record of all implementation sessions, a
 
 ---
 
+### 2026-12-07 — Phase 4: Online Consultations Verified
+
+**Implemented:**
+- **Phase 4A — Database Schema & Migration**:
+  - Added `ConsultationStatus` (`WAITING`, `IN_PROGRESS`, `COMPLETED`), `ConsultationSession`, and `ConsultationMessage` models to `backend/prisma/schema.prisma`.
+  - Applied migration `20261207091555_phase4_online_consultations` to Supabase PostgreSQL.
+- **Phase 4B — Consultation REST API & WebRTC Signaling Server**:
+  - Created `backend/src/modules/consultations/` (`consultations.validation.ts`, `consultations.service.ts`, `consultations.controller.ts`, `consultations.routes.ts`, `consultations.ws.ts`).
+  - Implemented `GET /api/v1/consultations/history`, `GET /api/v1/consultations/:appointmentId`, `POST /api/v1/consultations/:appointmentId/start`, `PATCH /api/v1/consultations/:appointmentId/notes`, `POST /api/v1/consultations/:appointmentId/end`, and `POST /api/v1/consultations/:appointmentId/messages`.
+  - Installed `ws` & `@types/ws` and attached authenticated WebSocket signaling server at `/ws/consultations` in `backend/src/server.ts` for WebRTC offer/answer/ICE relay, peer presence, media state, and persisted real-time chat.
+  - Enforced strict participant-only room access (`403` for non-participants) and privacy separation (internal `doctorNotes` omitted from patient responses and medical record history).
+- **Phase 4C — Waiting Room, Video Consultation Room & Portal Integration**:
+  - Updated `frontend/src/types/index.ts` and `frontend/src/lib/apiClient.ts` (including WebSocket URL derivation).
+  - Created `DeviceCheckWaitingRoom.tsx` (`getUserMedia` camera/mic preview, device selection, live audio meter, chat-only fallback) and `ConsultationRoomView.tsx` (native WebRTC P2P video grid, mute/camera/end controls, real-time in-call chat, doctor clinical notes & summary recorder, completed summary view).
+  - Created `/consultations/[appointmentId]` dynamic route page and integrated "Join Video Room" / "Open Video Room" links plus Patient Medical Record History in `/patient` and `/doctor`.
+- **Phase 4D — Automated Tests & Build Verification**:
+  - Created `backend/tests/consultations.test.ts` (4 tests covering Zod validation, participant RBAC, WebSocket WebRTC signaling & chat persistence, notes privacy, and medical record history).
+  - Executed full Vitest suite: **8 test files, 48/48 tests passed**.
+  - Verified `npm run typecheck`, `npm run build:backend`, and `npm run build:frontend` (0 errors, 12 routes compiled).
+
+---
+
+### 2026-12-07 — Phase 3: Appointment Scheduling, Concurrency Locks & Notifications Verified
+
+**Implemented:**
+- **Phase 3A — Database Schema & Migration**:
+  - Extended `backend/prisma/schema.prisma` with `AppointmentStatus`, `ConsultationType`, `NotificationType`, `AvailabilityRule`, `AvailabilityOverride`, `Appointment`, and `Notification`.
+  - Generated and applied migration `20261207084716_phase3_appointments_notifications` to Supabase PostgreSQL, including partial unique index `Appointment_active_slot_unique_idx` on `(doctorProfileId, startTime)` for active bookings.
+- **Phase 3B — Doctor Availability Slot Engine**:
+  - Created `backend/src/modules/schedule/` (`schedule.validation.ts`, `schedule.service.ts`, `schedule.controller.ts`, `schedule.routes.ts`).
+  - Implemented `GET /api/v1/doctors/:id/slots`, `GET /api/v1/schedule`, `PUT /api/v1/schedule/rules`, `PUT /api/v1/schedule/overrides`, and `DELETE /api/v1/schedule/overrides/:id`.
+- **Phase 3C — Appointment Booking, Concurrency Lock & State Workflow**:
+  - Created `backend/src/modules/appointments/` (`appointments.validation.ts`, `appointments.service.ts`, `appointments.controller.ts`, `appointments.routes.ts`).
+  - Implemented `POST /api/v1/appointments`, `GET /api/v1/appointments`, `GET /api/v1/appointments/:id`, `PATCH /api/v1/appointments/:id/status`, and `PATCH /api/v1/appointments/:id/reschedule`.
+  - Enforced `SELECT ... FOR UPDATE` row locking on `DoctorProfile` inside `prisma.$transaction`, overlap validation, and role-based lifecycle transitions (`REQUESTED`, `CONFIRMED`, `CANCELLED`, `COMPLETED`, `NO_SHOW`).
+- **Phase 3D — Notification Engine & Pre-Call Reminders**:
+  - Created `backend/src/modules/notifications/` (`notifications.service.ts`, `notifications.controller.ts`, `notifications.routes.ts`).
+  - Implemented `GET /api/v1/notifications`, `PATCH /api/v1/notifications/:id/read`, `PATCH /api/v1/notifications/read-all`, `notifyAppointmentParticipants`, email dispatch hook, and `processUpcomingAppointmentReminders` (15-min pre-call reminder poller in `server.ts`).
+- **Phase 3E — Frontend Booking, Schedule & Notification UI**:
+  - Updated `frontend/src/types/index.ts`, `frontend/src/lib/apiClient.ts`, `StatusBadge.tsx`, and `Header.tsx`.
+  - Created `NotificationBell.tsx`, `BookingPanel.tsx` (embedded on `/doctors/[id]`), and `DoctorScheduleManager.tsx`.
+  - Upgraded `/patient` (`frontend/src/app/patient/page.tsx`) with appointment filtering, rescheduling slot picker, and cancellation.
+  - Upgraded `/doctor` (`frontend/src/app/doctor/page.tsx`) with appointment agenda actions (Confirm/Decline/Complete/No-Show/Cancel) and weekly schedule & time-off management.
+- **Phase 3F — Automated Tests & Build Verification**:
+  - Created `backend/tests/schedule.test.ts` (6 tests) and `backend/tests/appointments.test.ts` (4 tests including 4-way concurrent booking test & reminder deduplication test).
+  - Executed full Vitest suite: **7 test files, 44/44 tests passed**.
+  - Verified `npm run typecheck`, `npm run build:backend`, and `npm run build:frontend` (0 errors, 11 routes compiled).
+
+---
+
+### 2026-10-13 — Phase 2: Public Website, Doctor Discovery, Profiles & Dashboards Verified
+
+**Implemented:**
+- **Phase 2A — Design System & Public Website**:
+  - Expanded Vanilla CSS design tokens (`tokens.css`) with emerald/teal healthcare accents, extended shadow scales, and responsive transitions.
+  - Added smooth CSS entrance animations (`fadeIn`, `slideUp`) with strict `prefers-reduced-motion: reduce` accessibility guards in `globals.css`.
+  - Built reusable presentation components: `SectionHeading`, `StatusBadge`, `LoadingState`, `EmptyState`, and `ErrorState`.
+  - Enhanced `Header` with accessible mobile drawer navigation, active route indicators, and direct links to `/doctors` and `/#how-it-works`.
+  - Upgraded `Footer` with platform navigation, truthful clinical disclaimers, and accessibility notices.
+  - Replaced landing page (`/`) with a tech-health marketing website: Hero section with live API and database status badges, Specialty Discovery (`/doctors?specialty=...`), How It Works 3-step workflow, Platform Healthcare Features, and Trust & Privacy commitments.
+- **Phase 2B — Doctor Directory, Search and Filters**:
+  - Implemented `GET /api/v1/doctors` in Express with bounded Zod query validation (`search`, `specialty`, `minFee`, `maxFee`, `sort`, `page`, `limit`).
+  - Enforced strict public visibility rules: only `ACTIVE` accounts with `VERIFIED` doctor status are visible; unverified, pending, or suspended accounts are excluded.
+  - Implemented `GET /api/v1/specialties` returning deduplicated medical disciplines from verified doctors.
+  - Added API v1 root discovery endpoint `GET /api/v1` returning operational status and available endpoints.
+  - Built `/doctors` directory page in Next.js App Router wrapped in `<Suspense>`: live search, specialty filter, fee range filters, sorting, result counter, and pagination.
+- **Phase 2C — Public Doctor Profiles & Credential Privacy**:
+  - Implemented `GET /api/v1/doctors/:id` in Express returning sanitized public doctor metadata and verified credential records.
+  - Enforced medical credential privacy: `documentUrl` is strictly excluded from public queries.
+  - Handled nonexistent or non-public doctors with clean 404 responses without leaking account suspension or pending statuses.
+  - Built public doctor profile page `/doctors/[id]` in Next.js with doctor bio, qualifications, fee display, verified badge, and back-navigation.
+- **Phase 2D — Patient and Doctor Dashboard Shells**:
+  - Created reusable `DashboardLayout` component with sidebar navigation, active links, user profile badge, and sign-out action.
+  - Built authenticated Patient Portal (`/patient`): personalized greeting, account status, blood group, recorded allergies, emergency contact, quick doctor search action, and clearly marked roadmap placeholders (Phase 3 appointments, Phase 4 consultations).
+  - Built authenticated Doctor Workspace (`/doctor`): personalized greeting, verification status alert banner, clinical specialty metrics, consultation fee, live public profile link (if verified), and roadmap placeholders.
+- **Phase 2E — Verification & Testing**:
+  - Created 10 new Vitest tests in `backend/tests/doctors.test.ts` verifying Zod query validation, directory listing, 400 on invalid fees, 404 on nonexistent doctor, API v1 discovery, and privacy guarantees (no password/documentUrl leakage).
+  - Test suite grew from 24 to **34 passing tests** (100% pass rate).
+  - Verified `npm run typecheck` across both backend and frontend (0 errors).
+  - Verified `npm run build:frontend` (`next build`) compiling all 11 static and dynamic routes.
+
+**Files Created / Modified:**
+- Created: `backend/src/modules/doctors/doctors.validation.ts`
+- Created: `backend/src/modules/doctors/doctors.controller.ts`
+- Created: `backend/src/modules/doctors/doctors.routes.ts`
+- Created: `backend/tests/doctors.test.ts`
+- Created: `frontend/src/components/ui/SectionHeading.tsx`
+- Created: `frontend/src/components/ui/StatusBadge.tsx`
+- Created: `frontend/src/components/ui/LoadingState.tsx`
+- Created: `frontend/src/components/ui/EmptyState.tsx`
+- Created: `frontend/src/components/ui/ErrorState.tsx`
+- Created: `frontend/src/components/doctors/DoctorCard.tsx`
+- Created: `frontend/src/components/dashboard/DashboardLayout.tsx`
+- Created: `frontend/src/app/doctors/page.tsx`
+- Created: `frontend/src/app/doctors/[id]/page.tsx`
+- Modified: `backend/src/routes/index.ts`
+- Modified: `frontend/src/styles/tokens.css`
+- Modified: `frontend/src/styles/globals.css`
+- Modified: `frontend/src/types/index.ts`
+- Modified: `frontend/src/lib/apiClient.ts`
+- Modified: `frontend/src/components/layout/Header.tsx`
+- Modified: `frontend/src/components/layout/Footer.tsx`
+- Modified: `frontend/src/app/page.tsx`
+- Modified: `frontend/src/app/patient/page.tsx`
+- Modified: `frontend/src/app/doctor/page.tsx`
+- Modified: `BRAIN.md`
+- Modified: `PROJECT_STATUS.md`
+- Modified: `CHANGELOG.md`
+- Modified: `docs/API.md`
+
+**Tests & Builds Executed:**
+- `npm run test:backend`: 5 test files, 34/34 passed (100%).
+- `npm run typecheck`: Backend & frontend passed with 0 errors.
+- `npm run build:backend`: Compiled to `dist/` cleanly.
+- `npm run build:frontend`: Prerendered 11 routes cleanly.
+- `prisma migrate status`: Database schema up to date with live Supabase PostgreSQL.
+
+
 ### 2026-10-12 — Phase 1: Monorepo Architecture Setup (Next.js Frontend & Dedicated Express Backend Separation)
 
 **Implemented:**

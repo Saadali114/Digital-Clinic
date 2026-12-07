@@ -1,17 +1,17 @@
 # MediConnect — Project Progress Tracker
 
-> **Last Updated**: 2026-10-12  
-> **Tracker Version**: 1.3.0 (Database Migrations Applied & Live PostgreSQL Verified)
+> **Last Updated**: 2026-12-07  
+> **Tracker Version**: 4.0.0 (Phase 4 Online Consultations Verified)
 
 ---
 
 ## Overall Status
 
-- **Current Phase**: Phase 1 — Monorepo Setup, Frontend, Backend, Database, Authentication & Roles
-- **Current Milestone**: Milestone 1.3 — Database Migration Applied (`20261012142151_init`) & Live PostgreSQL Verified
-- **Overall Completion Percentage**: **31.4%** (11 of 35 verified feature units completed)
-- **Calculation Formula**: `(Completed Verified Features / Total Defined Features) * 100` = `(11 / 35) * 100` = `31.4%`
-- **Current Blockers**: None. (DB-01 Resolved: Supabase PostgreSQL connected and initial migration applied).
+- **Current Phase**: Phase 4 — Online Consultations (Completed)
+- **Current Milestone**: Milestone 4.0 — WebRTC Video Signaling, Waiting Room & Device Check, Live In-Call Chat & Clinical Summaries Verified
+- **Overall Completion Percentage**: **68.6%** (24 of 35 verified feature units completed)
+- **Calculation Formula**: `(Completed Verified Features / Total Defined Features) * 100` = `(24 / 35) * 100` = `68.6%`
+- **Current Blockers**: None.
 
 ---
 
@@ -22,27 +22,27 @@
 | **Project Master Specification (`BRAIN.md`)** | COMPLETED | Master architecture with monorepo separation (frontend & backend), safety guardrails | Manual schema & structural validation | Ongoing updates as subsequent phases are implemented |
 | **Progress Tracking System (`PROJECT_STATUS.md`)** | COMPLETED | Quantitative tracker with exact percentage metrics, phase checklists, bug table | Structural verification | Regular state updates per session |
 | **Implementation Log (`CHANGELOG.md`)** | COMPLETED | Chronological session logging schema with dated records | Format verified against execution logs | Incremental appending after each phase |
-| **Project Documentation & Blueprints (`docs/*`)** | COMPLETED | `ARCHITECTURE.md`, `DATABASE.md`, `API.md` documenting Express `/api/v1` contracts | Cross-reference integrity check | Verification against code implementation in Phase 2+ |
+| **Project Documentation & Blueprints (`docs/*`)** | COMPLETED | `ARCHITECTURE.md`, `DATABASE.md`, `API.md` documenting Express `/api/v1` contracts | Cross-reference integrity check | Verification against code implementation in Phase 3+ |
 | **Repository Setup & README (`README.md`)** | COMPLETED | Monorepo structure (`frontend/`, `backend/`, root scripts), setup guidance | Directory & git status verification | Documented setup and test instructions |
 | **Framework & App Bootstrap** | COMPLETED | Next.js 15.5.27 (frontend, port 3000) & Node.js/Express (backend, port 5000) | Root typecheck & Next.js production build passed | Full feature views in future phases |
-| **Design System & Global CSS Tokens** | COMPLETED | Centralized design tokens (`tokens.css`), responsive reset & components (`globals.css`) in `frontend/` | Verified in Next.js production bundle | Add complex UI components in Phase 2 |
+| **Design System & Global CSS Tokens** | COMPLETED | Centralized design tokens (`tokens.css`), responsive reset & components (`globals.css`) in `frontend/` | Verified in Next.js production bundle | Add complex UI components in Phase 3 |
 | **Database Schema & ORM Setup** | COMPLETED | PostgreSQL schema in `backend/prisma/` (`User`, `PatientProfile`, `DoctorProfile`, `DoctorCredential`) | `prisma migrate dev` applied (`20261012142151_init`), client generated | Add appointment/consultation models in Phase 3/4 |
 | **User Authentication & Session Management** | COMPLETED | Express backend auth (`/api/v1/auth`), bcrypt hashing, Jose HS256 JWT, HTTP-only cookies, rate limiting | 6 auth unit tests passed (bcrypt & JWT verify/reject) | External OAuth if needed in future |
 | **Role-Based Access Control (RBAC)** | COMPLETED | Server-side role assertions for PATIENT, DOCTOR, ADMIN, SUPER_ADMIN, ownership assertions | 9 RBAC ownership tests passed; 8 validation security tests passed | Dashboard UI views in Phase 2 |
 | **Backend Health Monitoring (`GET /api/v1/health`)** | COMPLETED | Dedicated health check endpoint distinguishing API process availability from DB availability | Supertest integration test passed against live DB (513ms) | Health telemetry dashboard in Phase 7 |
-| **Public Landing Page & Navigation** | NOT STARTED | Proposed: Responsive marketing UI, value proposition, quick search | None | Phase 2 implementation |
-| **Doctor Search & Specialty Filters** | NOT STARTED | Proposed: Query by specialty, availability, fee, rating | None | Phase 2 implementation |
-| **Doctor Public Profile Pages** | NOT STARTED | Proposed: Experience, credentials, verified badges, reviews | None | Phase 2 implementation |
-| **Patient Dashboard UI** | NOT STARTED | Proposed: Appointments overview, recent consultations, quick actions | None | Phase 2 implementation |
-| **Doctor Dashboard UI** | NOT STARTED | Proposed: Daily agenda, schedule management, patient queue | None | Phase 2 implementation |
-| **Doctor Availability Slot Engine** | NOT STARTED | Proposed: Recurring schedule & date-specific slot generator | None | Phase 3 implementation |
-| **Appointment Booking & Conflict Detection** | NOT STARTED | Proposed: Slot reservation with transactional concurrency lock | None | Phase 3 implementation |
-| **Appointment State Workflow** | NOT STARTED | Proposed: Status transitions (REQUESTED, CONFIRMED, COMPLETED, CANCELLED) | None | Phase 3 implementation |
-| **Notification Engine (Email / In-App)** | NOT STARTED | Proposed: Booking confirmation & 15-min pre-call reminder triggers | None | Phase 3 implementation |
-| **WebRTC Signaling & Room Management** | NOT STARTED | Proposed: WebRTC mesh/SFU signaling and unique room ID generation | None | Phase 4 implementation |
-| **Video Consultation Interface** | NOT STARTED | Proposed: Encrypted video/audio grid, mute/unmute, call termination | None | Phase 4 implementation |
-| **Pre-Consultation Device Check & Waiting Room** | NOT STARTED | Proposed: Camera/microphone tester and participant presence check | None | Phase 4 implementation |
-| **Clinical Consultation Notes & Summary** | NOT STARTED | Proposed: In-call doctor clinical note taking & patient summary generation | None | Phase 4 implementation |
+| **Public Landing Page & Navigation** | COMPLETED | Responsive marketing UI, Hero, Specialties, How It Works, Healthcare Features, Trust/Safety, accessible Header & Footer | Verified in Next.js production prerender (desktop & mobile) | Dynamic testimonials when patient reviews arrive in future phases |
+| **Doctor Search & Specialty Filters** | COMPLETED | Express `/api/v1/doctors` & `/api/v1/specialties`, Zod validation, verified-only guard, Next.js `/doctors` directory | 10 Vitest doctor integration & validation tests passing (34/34 total) | Location filter when address models are introduced |
+| **Doctor Public Profile Pages** | COMPLETED | Express `/api/v1/doctors/:id`, Next.js `/doctors/[id]`, credential privacy (no documentUrl leaks), 404 for unverified | Tested via Vitest integration tests & Next.js dynamic route compilation | Booking CTA integration in Phase 3 |
+| **Patient Dashboard UI** | COMPLETED | Authenticated `/patient` portal shell, profile metrics, allergies, emergency contact, roadmap placeholders | Verified with auth redirects and Next.js static build | Appointment management views in Phase 3 |
+| **Doctor Dashboard UI** | COMPLETED | Authenticated `/doctor` workspace shell, verification status alert, profile summary, live profile link | Verified with auth redirects and Next.js static build | Availability calendar and appointment agenda in Phase 3 |
+| **Doctor Availability Slot Engine** | COMPLETED | Recurring weekly `AvailabilityRule` + `AvailabilityOverride` date exceptions, UTC slot generator (`GET /api/v1/doctors/:id/slots`), Doctor schedule editor (`/doctor`) | 6 Vitest schedule validation & slot generation unit tests passed | Timezone selector UI enhancement in future phase |
+| **Appointment Booking & Conflict Detection** | COMPLETED | `POST /api/v1/appointments` & `PATCH /api/v1/appointments/:id/reschedule` with `FOR UPDATE` row lock + PostgreSQL partial unique index `Appointment_active_slot_unique_idx` | Concurrent 4-patient double-booking integration test passed (1 booked, 3 rejected) | Video room linking in Phase 4 |
+| **Appointment State Workflow** | COMPLETED | Role-enforced state machine (`REQUESTED`, `CONFIRMED`, `CANCELLED`, `COMPLETED`, `NO_SHOW`), Patient Portal & Doctor Agenda management UI | Lifecycle transition unit & live DB integration tests passed | `IN_PROGRESS` transition hook during WebRTC call start in Phase 4 |
+| **Notification Engine (Email / In-App)** | COMPLETED | `Notification` model, `/api/v1/notifications` endpoints, Header `NotificationBell`, 15-min pre-call reminder poller & SMTP dispatch hook | Reminder deduplication & participant notification integration tests passed | Live SMTP relay configuration during deployment |
+| **WebRTC Signaling & Room Management** | COMPLETED | Authenticated WebSocket signaling server (`ws://.../ws/consultations`), `ConsultationSession` room tokens (`mc-*`), participant ownership guards | Live WebSocket offer/chat signaling & RBAC integration tests passed | TURN relay configuration for strict enterprise NATs at deployment |
+| **Video Consultation Interface** | COMPLETED | Native WebRTC `RTCPeerConnection` dual video grid, mic/camera toggle controls, real-time persisted `ConsultationMessage` chat (`/consultations/[appointmentId]`) | Tested via WebSocket signaling suite & Next.js dynamic route build | Screen-sharing enhancement in future roadmap |
+| **Pre-Consultation Device Check & Waiting Room** | COMPLETED | `DeviceCheckWaitingRoom` component with `getUserMedia` camera/mic selection, live audio level meter, chat-only fallback, presence indicator | Verified in Next.js production build & session start workflow | Custom waiting room media diagnostics export if needed |
+| **Clinical Consultation Notes & Summary** | COMPLETED | Doctor-only `doctorNotes`, `diagnosisSummary`, `recommendations`, `followUpDate` recorder (`PATCH /notes`, `POST /end`), patient medical record history (`GET /history`) | Privacy & record history integration tests passed (`doctorNotes` omitted for patients) | E-Prescriptions (`e-Rx`) in post-Phase 8 roadmap |
 | **Disease Encyclopedia Database & Search** | NOT STARTED | Proposed: Symptom, cause, risk factor, and guidance directory | None | Phase 5 implementation |
 | **Disease Detail Pages** | NOT STARTED | Proposed: Structured clinical article layout with medical review badge | None | Phase 5 implementation |
 | **Medicine Reference Directory** | NOT STARTED | Proposed: Searchable drug list, brand names, generic formulations | None | Phase 5 implementation |
@@ -89,28 +89,28 @@
 - [x] Verify frontend build and typecheck (`tsc --noEmit`, `next build` passed)
 
 ### Phase 2: Public Website, Doctor Search, Profiles, and Dashboards
-- [ ] Implement responsive public landing page with accessible navigation
-- [ ] Build doctor directory search with filters (specialty, fee, rating)
-- [ ] Create detailed public doctor profile page with credentials
-- [ ] Build authenticated Patient Dashboard layout and summary views
-- [ ] Build authenticated Doctor Dashboard layout and schedule views
-- [ ] Verify accessibility, responsiveness, and server-side rendering
+- [x] Implement responsive public landing page with accessible navigation
+- [x] Build doctor directory search with filters (specialty, fee, rating)
+- [x] Create detailed public doctor profile page with credentials
+- [x] Build authenticated Patient Dashboard layout and summary views
+- [x] Build authenticated Doctor Dashboard layout and schedule views
+- [x] Verify accessibility, responsiveness, and server-side rendering
 
 ### Phase 3: Appointment Scheduling and Notifications
-- [ ] Build doctor availability calendar and time slot generation
-- [ ] Implement patient slot selection and reservation workflow
-- [ ] Implement database-level transactional concurrency check to prevent double-booking
-- [ ] Build appointment lifecycle state management (request, confirm, cancel, reschedule)
-- [ ] Implement notification trigger service (email/in-app reminders)
-- [ ] Verify booking integrity with automated concurrency test
+- [x] Build doctor availability calendar and time slot generation
+- [x] Implement patient slot selection and reservation workflow
+- [x] Implement database-level transactional concurrency check to prevent double-booking
+- [x] Build appointment lifecycle state management (request, confirm, cancel, reschedule)
+- [x] Implement notification trigger service (email/in-app reminders)
+- [x] Verify booking integrity with automated concurrency test
 
 ### Phase 4: Online Consultations
-- [ ] Implement WebRTC video room signaling service
-- [ ] Build consultation waiting room and camera/mic device permissions check
-- [ ] Build video consultation interface (audio/video controls, layout grid)
-- [ ] Implement real-time in-call text messaging
-- [ ] Build clinical post-consultation notes recorder for doctors
-- [ ] Save consultation summary to patient medical record history
+- [x] Implement WebRTC video room signaling service
+- [x] Build consultation waiting room and camera/mic device permissions check
+- [x] Build video consultation interface (audio/video controls, layout grid)
+- [x] Implement real-time in-call text messaging
+- [x] Build clinical post-consultation notes recorder for doctors
+- [x] Save consultation summary to patient medical record history
 
 ### Phase 5: Disease and Medicine Information Libraries
 - [ ] Create seed data schemas for diseases and medications
@@ -154,4 +154,4 @@
 
 ## Next Actions (Priority Order)
 
-1. Await user review and authorization to proceed to **Phase 2: Public Website, Doctor Search, Profiles, and Dashboards**.
+1. Await user review and authorization to proceed to **Phase 5: Disease and Medicine Information Libraries**.
