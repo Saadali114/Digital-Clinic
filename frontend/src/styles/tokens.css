@@ -97,16 +97,25 @@
   --radius-2xl: 1rem;    /* 16px */
   --radius-full: 9999px;
 
+  /* Additional Tech-Health Accents */
+  --color-emerald: #059669;
+  --color-emerald-light: #d1fae5;
+  --color-emerald-dark: #065f46;
+  --color-teal-dark: #115e59;
+
   /* Shadows & Elevation */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 
   /* Transitions */
   --transition-fast: 150ms ease-in-out;
   --transition-base: 200ms ease-in-out;
+  --transition-smooth: 300ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Layout Constrains */
   --container-max-width: 1200px;
   --content-narrow-width: 640px;
+  --sidebar-width: 260px;
 }
