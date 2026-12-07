@@ -2,11 +2,49 @@ import { Router } from 'express';
 import { healthRoutes } from '../modules/health/health.routes.js';
 import { authRoutes } from '../modules/auth/auth.routes.js';
 import { userRoutes } from '../modules/users/users.routes.js';
+import { doctorRoutes } from '../modules/doctors/doctors.routes.js';
+import { scheduleRoutes } from '../modules/schedule/schedule.routes.js';
+import { appointmentRoutes } from '../modules/appointments/appointments.routes.js';
+import { notificationRoutes } from '../modules/notifications/notifications.routes.js';
+import { getPublicSpecialties } from '../modules/doctors/doctors.controller.js';
 
 const apiV1Router = Router();
+
+// Informational root discovery route for /api/v1
+apiV1Router.get('/', (_req, res) => {
+  res.status(200).json({
+    name: 'MediConnect API',
+    version: 'v1',
+    status: 'operational',
+    endpoints: {
+      health: '/api/v1/health',
+      auth: {
+        register: '/api/v1/auth/register',
+        login: '/api/v1/auth/login',
+        logout: '/api/v1/auth/logout',
+        me: '/api/v1/auth/me',
+      },
+      doctors: {
+        list: '/api/v1/doctors',
+        specialties: '/api/v1/specialties',
+        profile: '/api/v1/doctors/:id',
+        slots: '/api/v1/doctors/:id/slots',
+      },
+      schedule: '/api/v1/schedule',
+      appointments: '/api/v1/appointments',
+      notifications: '/api/v1/notifications',
+      users: '/api/v1/users/:id',
+    },
+  });
+});
 
 apiV1Router.use('/health', healthRoutes);
 apiV1Router.use('/auth', authRoutes);
 apiV1Router.use('/users', userRoutes);
+apiV1Router.use('/doctors', doctorRoutes);
+apiV1Router.use('/schedule', scheduleRoutes);
+apiV1Router.use('/appointments', appointmentRoutes);
+apiV1Router.use('/notifications', notificationRoutes);
+apiV1Router.get('/specialties', getPublicSpecialties);
 
 export { apiV1Router };

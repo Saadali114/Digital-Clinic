@@ -43,6 +43,29 @@ enum CredentialType {
   GOVERNMENT_ID
 }
 
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ConsultationType {
+  VIDEO
+  IN_PERSON
+}
+
+enum NotificationType {
+  APPOINTMENT_REQUESTED
+  APPOINTMENT_CONFIRMED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_REMINDER
+  SYSTEM
+}
+
 model User {
   id            String         @id @default(uuid())
   name          String
@@ -55,6 +78,7 @@ model User {
 
   patientProfile PatientProfile?
   doctorProfile  DoctorProfile?
+  notifications  Notification[]
 
   @@index([email])
   @@index([role])
@@ -72,6 +96,8 @@ model PatientProfile {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  appointments      Appointment[]
+
   @@index([userId])
 }
 
@@ -88,7 +114,10 @@ model DoctorProfile {
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
-  credentials        DoctorCredential[]
+  credentials           DoctorCredential[]
+  availabilityRules     AvailabilityRule[]
+  availabilityOverrides AvailabilityOverride[]
+  appointments          Appointment[]
 
   @@index([userId])
   @@index([specialization])
@@ -108,4 +137,76 @@ model DoctorCredential {
 
   @@index([doctorProfileId])
   @@index([verificationStatus])
+}
+
+model AvailabilityRule {
+  id                  String        @id @default(uuid())
+  doctorProfileId     String
+  doctorProfile       DoctorProfile @relation(fields: [doctorProfileId], references: [id], onDelete: Cascade)
+  dayOfWeek           Int           // 0 (Sunday) through 6 (Saturday)
+  startTime           String        // "HH:MM" 24-hour format (UTC)
+  endTime             String        // "HH:MM" 24-hour format (UTC)
+  slotDurationMinutes Int           @default(30)
+  isActive            Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([doctorProfileId, dayOfWeek])
+}
+
+model AvailabilityOverride {
+  id              String        @id @default(uuid())
+  doctorProfileId String
+  doctorProfile   DoctorProfile @relation(fields: [doctorProfileId], references: [id], onDelete: Cascade)
+  date            DateTime      @db.Date
+  isAvailable     Boolean       @default(false)
+  startTime       String?       // Optional custom "HH:MM" when isAvailable = true
+  endTime         String?       // Optional custom "HH:MM" when isAvailable = true
+  reason          String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([doctorProfileId, date])
+  @@index([doctorProfileId, date])
+}
+
+model Appointment {
+  id                String            @id @default(uuid())
+  patientProfileId  String
+  patientProfile    PatientProfile    @relation(fields: [patientProfileId], references: [id], onDelete: Cascade)
+  doctorProfileId   String
+  doctorProfile     DoctorProfile     @relation(fields: [doctorProfileId], references: [id], onDelete: Cascade)
+  startTime         DateTime
+  endTime           DateTime
+  consultationType  ConsultationType  @default(VIDEO)
+  status            AppointmentStatus @default(REQUESTED)
+  reason            String?
+  cancelReason      String?
+  cancelledByUserId String?
+  reminderSentAt    DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  notifications     Notification[]
+
+  @@index([patientProfileId, startTime])
+  @@index([doctorProfileId, startTime])
+  @@index([status, startTime])
+}
+
+model Notification {
+  id            String           @id @default(uuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointmentId String?
+  appointment   Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  type          NotificationType
+  title         String
+  message       String
+  isRead        Boolean          @default(false)
+  readAt        DateTime?
+  emailSent     Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt])
 }
