@@ -66,6 +66,12 @@ enum NotificationType {
   SYSTEM
 }
 
+enum ConsultationStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+}
+
 model User {
   id            String         @id @default(uuid())
   name          String
@@ -76,9 +82,10 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  patientProfile PatientProfile?
-  doctorProfile  DoctorProfile?
-  notifications  Notification[]
+  patientProfile       PatientProfile?
+  doctorProfile        DoctorProfile?
+  notifications        Notification[]
+  consultationMessages ConsultationMessage[]
 
   @@index([email])
   @@index([role])
@@ -187,7 +194,8 @@ model Appointment {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  notifications     Notification[]
+  notifications       Notification[]
+  consultationSession ConsultationSession?
 
   @@index([patientProfileId, startTime])
   @@index([doctorProfileId, startTime])
@@ -209,4 +217,42 @@ model Notification {
   createdAt     DateTime         @default(now())
 
   @@index([userId, isRead, createdAt])
+}
+
+model ConsultationSession {
+  id               String             @id @default(uuid())
+  appointmentId    String             @unique
+  appointment      Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  roomId           String             @unique
+  status           ConsultationStatus @default(WAITING)
+  patientJoinedAt  DateTime?
+  doctorJoinedAt   DateTime?
+  startedAt        DateTime?
+  endedAt          DateTime?
+  chiefComplaint   String?
+  doctorNotes      String?
+  diagnosisSummary String?
+  recommendations  String?
+  followUpDate     DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  messages         ConsultationMessage[]
+
+  @@index([roomId])
+  @@index([status])
+}
+
+model ConsultationMessage {
+  id                    String              @id @default(uuid())
+  consultationSessionId String
+  consultationSession   ConsultationSession @relation(fields: [consultationSessionId], references: [id], onDelete: Cascade)
+  senderUserId          String
+  sender                User                @relation(fields: [senderUserId], references: [id], onDelete: Cascade)
+  senderName            String
+  senderRole            Role
+  content               String
+  createdAt             DateTime            @default(now())
+
+  @@index([consultationSessionId, createdAt])
 }

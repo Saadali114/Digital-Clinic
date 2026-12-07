@@ -6,6 +6,7 @@ import { doctorRoutes } from '../modules/doctors/doctors.routes.js';
 import { scheduleRoutes } from '../modules/schedule/schedule.routes.js';
 import { appointmentRoutes } from '../modules/appointments/appointments.routes.js';
 import { notificationRoutes } from '../modules/notifications/notifications.routes.js';
+import { consultationRoutes } from '../modules/consultations/consultations.routes.js';
 import { getPublicSpecialties } from '../modules/doctors/doctors.controller.js';
 
 const apiV1Router = Router();
@@ -32,6 +33,7 @@ apiV1Router.get('/', (_req, res) => {
       },
       schedule: '/api/v1/schedule',
       appointments: '/api/v1/appointments',
+      consultations: '/api/v1/consultations',
       notifications: '/api/v1/notifications',
       users: '/api/v1/users/:id',
     },
@@ -44,6 +46,7 @@ apiV1Router.use('/users', userRoutes);
 apiV1Router.use('/doctors', doctorRoutes);
 apiV1Router.use('/schedule', scheduleRoutes);
 apiV1Router.use('/appointments', appointmentRoutes);
+apiV1Router.use('/consultations', consultationRoutes);
 apiV1Router.use('/notifications', notificationRoutes);
 apiV1Router.get('/specialties', getPublicSpecialties);
 
