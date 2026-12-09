@@ -367,6 +367,295 @@ export const apiClient = {
     },
   },
 
+  library: {
+    diseases: async (
+      params: {
+        search?: string;
+        category?: string;
+        letter?: string;
+        page?: number;
+        limit?: number;
+      } = {}
+    ) => {
+      const searchParams = new URLSearchParams();
+      if (params.search) searchParams.set('search', params.search);
+      if (params.category) searchParams.set('category', params.category);
+      if (params.letter) searchParams.set('letter', params.letter);
+      if (params.page !== undefined) searchParams.set('page', String(params.page));
+      if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+      const qs = searchParams.toString();
+      return request<{
+        success: boolean;
+        data: import('../types').DiseaseSummary[];
+        categories: string[];
+        pagination: import('../types').PaginationMeta;
+      }>(`/library/diseases${qs ? `?${qs}` : ''}`);
+    },
+
+    getDisease: async (slugOrId: string) => {
+      return request<{
+        success: boolean;
+        disease: import('../types').DiseaseArticleDetail;
+      }>(`/library/diseases/${encodeURIComponent(slugOrId)}`);
+    },
+
+    medicines: async (
+      params: {
+        search?: string;
+        drugClass?: string;
+        letter?: string;
+        prescription?: 'all' | 'rx' | 'otc';
+        page?: number;
+        limit?: number;
+      } = {}
+    ) => {
+      const searchParams = new URLSearchParams();
+      if (params.search) searchParams.set('search', params.search);
+      if (params.drugClass) searchParams.set('drugClass', params.drugClass);
+      if (params.letter) searchParams.set('letter', params.letter);
+      if (params.prescription) searchParams.set('prescription', params.prescription);
+      if (params.page !== undefined) searchParams.set('page', String(params.page));
+      if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+      const qs = searchParams.toString();
+      return request<{
+        success: boolean;
+        data: import('../types').MedicineSummary[];
+        drugClasses: string[];
+        pagination: import('../types').PaginationMeta;
+      }>(`/library/medicines${qs ? `?${qs}` : ''}`);
+    },
+
+    getMedicine: async (slugOrId: string) => {
+      return request<{
+        success: boolean;
+        medicine: import('../types').MedicineArticleDetail;
+      }>(`/library/medicines/${encodeURIComponent(slugOrId)}`);
+    },
+  },
+
+  ai: {
+    triage: async (payload: {
+      message: string;
+      history: Array<{ role: 'user' | 'assistant'; content: string }>;
+    }) => {
+      return request<{
+        success: boolean;
+        triage: import('../types').AiChatStreamMeta & {
+          reply: string;
+          provider: string;
+        };
+      }>('/ai/triage', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    streamChat: async (params: {
+      message: string;
+      history: Array<{ role: 'user' | 'assistant'; content: string }>;
+      onMeta: (meta: import('../types').AiChatStreamMeta) => void;
+      onDelta: (text: string) => void;
+      signal?: AbortSignal;
+    }) => {
+      const response = await fetch(`${API_BASE_URL}/ai/chat/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        signal: params.signal,
+        body: JSON.stringify({
+          message: params.message,
+          history: params.history,
+        }),
+      });
+
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new ApiError(
+          errBody.error || errBody.message || `Request failed with status ${response.status}`,
+          response.status,
+          errBody.details
+        );
+      }
+
+      if (!response.body) {
+        throw new ApiError('Streaming response body unavailable.', 500);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split('\n\n');
+        buffer = frames.pop() ?? '';
+
+        for (const frame of frames) {
+          const lines = frame.split('\n');
+          let eventType = 'message';
+          let dataLine = '';
+
+          for (const line of lines) {
+            if (line.startsWith('event:')) {
+              eventType = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              dataLine += line.slice(5).trim();
+            }
+          }
+
+          if (!dataLine) continue;
+          const parsed = JSON.parse(dataLine);
+
+          if (eventType === 'meta') {
+            params.onMeta(parsed as import('../types').AiChatStreamMeta);
+          } else if (eventType === 'delta' && typeof parsed.text === 'string') {
+            params.onDelta(parsed.text);
+          } else if (eventType === 'error') {
+            throw new ApiError(parsed.error || 'AI stream error', 500);
+          }
+        }
+      }
+    },
+  },
+
+  admin: {
+    overview: async () => {
+      return request<{
+        success: boolean;
+        overview: import('../types').AdminOverviewMetrics;
+      }>('/admin/overview');
+    },
+
+    doctors: async (
+      params: {
+        status?: 'ALL' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+        search?: string;
+        page?: number;
+        limit?: number;
+      } = {}
+    ) => {
+      const sp = new URLSearchParams();
+      if (params.status) sp.set('status', params.status);
+      if (params.search) sp.set('search', params.search);
+      if (params.page) sp.set('page', String(params.page));
+      if (params.limit) sp.set('limit', String(params.limit));
+      const qs = sp.toString();
+      return request<{
+        success: boolean;
+        data: import('../types').AdminDoctorRecord[];
+        pagination: import('../types').PaginationMeta;
+      }>(`/admin/doctors${qs ? `?${qs}` : ''}`);
+    },
+
+    verifyDoctor: async (
+      doctorProfileId: string,
+      payload: {
+        verificationStatus: 'VERIFIED' | 'REJECTED' | 'PENDING';
+        verificationNotes?: string | null;
+      }
+    ) => {
+      return request<{
+        success: boolean;
+        doctor: import('../types').AdminDoctorRecord;
+      }>(`/admin/doctors/${doctorProfileId}/verify`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    listDiseases: async () => {
+      return request<{
+        success: boolean;
+        data: import('../types').DiseaseArticleDetail[];
+      }>('/admin/library/diseases');
+    },
+
+    createDisease: async (payload: Record<string, unknown>) => {
+      return request<{
+        success: boolean;
+        disease: import('../types').DiseaseArticleDetail;
+      }>('/admin/library/diseases', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    updateDisease: async (id: string, payload: Record<string, unknown>) => {
+      return request<{
+        success: boolean;
+        disease: import('../types').DiseaseArticleDetail;
+      }>(`/admin/library/diseases/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    deleteDisease: async (id: string) => {
+      return request<{ success: boolean; message: string }>(
+        `/admin/library/diseases/${id}`,
+        { method: 'DELETE' }
+      );
+    },
+
+    listMedicines: async () => {
+      return request<{
+        success: boolean;
+        data: import('../types').MedicineArticleDetail[];
+      }>('/admin/library/medicines');
+    },
+
+    createMedicine: async (payload: Record<string, unknown>) => {
+      return request<{
+        success: boolean;
+        medicine: import('../types').MedicineArticleDetail;
+      }>('/admin/library/medicines', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    updateMedicine: async (id: string, payload: Record<string, unknown>) => {
+      return request<{
+        success: boolean;
+        medicine: import('../types').MedicineArticleDetail;
+      }>(`/admin/library/medicines/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    deleteMedicine: async (id: string) => {
+      return request<{ success: boolean; message: string }>(
+        `/admin/library/medicines/${id}`,
+        { method: 'DELETE' }
+      );
+    },
+
+    auditLogs: async (
+      params: {
+        action?: string;
+        resourceType?: string;
+        page?: number;
+        limit?: number;
+      } = {}
+    ) => {
+      const sp = new URLSearchParams();
+      if (params.action) sp.set('action', params.action);
+      if (params.resourceType) sp.set('resourceType', params.resourceType);
+      if (params.page) sp.set('page', String(params.page));
+      if (params.limit) sp.set('limit', String(params.limit));
+      const qs = sp.toString();
+      return request<{
+        success: boolean;
+        data: import('../types').AuditLogEntry[];
+        pagination: import('../types').PaginationMeta;
+      }>(`/admin/audit-logs${qs ? `?${qs}` : ''}`);
+    },
+  },
+
   users: {
     getById: async (id: string) => {
       return request<{ success: boolean; user: UserSummary }>(`/users/${id}`);

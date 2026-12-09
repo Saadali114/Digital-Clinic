@@ -109,6 +109,21 @@ export function Header() {
               </Link>
             </li>
             <li>
+              <Link href="/diseases" className="nav-link" onClick={closeMenu}>
+                Diseases
+              </Link>
+            </li>
+            <li>
+              <Link href="/medicines" className="nav-link" onClick={closeMenu}>
+                Medicines
+              </Link>
+            </li>
+            <li>
+              <Link href="/ai-assistant" className="nav-link" onClick={closeMenu}>
+                AI Assistant
+              </Link>
+            </li>
+            <li>
               <Link href="/#how-it-works" className="nav-link" onClick={closeMenu}>
                 How It Works
               </Link>

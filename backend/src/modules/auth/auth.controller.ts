@@ -6,6 +6,7 @@ import { SESSION_COOKIE_NAME } from '../../middleware/auth.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { prisma } from '../../config/db.js';
 import { env } from '../../config/env.js';
+import { recordRequestAudit } from '../audit/audit.service.js';
 import type { SessionPayload } from '../../types/index.js';
 
 const COOKIE_OPTIONS = {
@@ -78,6 +79,14 @@ export async function register(
     const token = await createSessionToken(sessionPayload);
     res.cookie(SESSION_COOKIE_NAME, token, COOKIE_OPTIONS);
 
+    await recordRequestAudit(req, {
+      action: 'USER_REGISTER',
+      resourceType: 'User',
+      resourceId: newUser.id,
+      userId: newUser.id,
+      userRole: newUser.role,
+    });
+
     res.status(201).json({
       success: true,
       user: sessionPayload,
@@ -102,15 +111,38 @@ export async function login(
 
     // Anti-enumeration: Generic error message for non-existent user or wrong password
     if (!user) {
+      await recordRequestAudit(req, {
+        action: 'USER_LOGIN_FAILED',
+        resourceType: 'User',
+        userId: null,
+        userRole: null,
+        metadata: { reason: 'account_not_found' },
+      });
       throw new AppError('Invalid email or password.', 401);
     }
 
     if (user.status === 'SUSPENDED') {
+      await recordRequestAudit(req, {
+        action: 'USER_LOGIN_FAILED',
+        resourceType: 'User',
+        resourceId: user.id,
+        userId: user.id,
+        userRole: user.role,
+        metadata: { reason: 'account_suspended' },
+      });
       throw new AppError('Your account has been suspended. Please contact clinic administration.', 403);
     }
 
     const isMatch = await verifyPassword(password, user.passwordHash);
     if (!isMatch) {
+      await recordRequestAudit(req, {
+        action: 'USER_LOGIN_FAILED',
+        resourceType: 'User',
+        resourceId: user.id,
+        userId: user.id,
+        userRole: user.role,
+        metadata: { reason: 'invalid_password' },
+      });
       throw new AppError('Invalid email or password.', 401);
     }
 
@@ -124,6 +156,14 @@ export async function login(
 
     const token = await createSessionToken(sessionPayload);
     res.cookie(SESSION_COOKIE_NAME, token, COOKIE_OPTIONS);
+
+    await recordRequestAudit(req, {
+      action: 'USER_LOGIN_SUCCESS',
+      resourceType: 'User',
+      resourceId: user.id,
+      userId: user.id,
+      userRole: user.role,
+    });
 
     res.status(200).json({
       success: true,

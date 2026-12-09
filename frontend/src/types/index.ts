@@ -159,6 +159,154 @@ export interface MedicalRecordSummary {
   followUpDate: string | null;
 }
 
+export type ArticleReviewStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+
+export interface DiseaseSummary {
+  id: string;
+  slug: string;
+  name: string;
+  scientificName: string | null;
+  category: string;
+  summary: string;
+  symptoms: string[];
+  recommendedSpecialty: string | null;
+  reviewStatus: ArticleReviewStatus;
+  reviewedBy: string | null;
+  lastReviewedAt: string | null;
+}
+
+export interface DiseaseArticleDetail extends DiseaseSummary {
+  causes: string[];
+  riskFactors: string[];
+  prevention: string[];
+  whenToSeeDoctor: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MedicineSummary {
+  id: string;
+  slug: string;
+  genericName: string;
+  brandNames: string[];
+  drugClass: string;
+  summary: string;
+  indications: string[];
+  requiresPrescription: boolean;
+  reviewStatus: ArticleReviewStatus;
+  reviewedBy: string | null;
+  lastReviewedAt: string | null;
+}
+
+export interface MedicineArticleDetail extends MedicineSummary {
+  dosageGuidance: string;
+  contraindications: string[];
+  sideEffects: string[];
+  interactions: string[];
+  warnings: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiEmergencyInfo {
+  isEmergency: boolean;
+  category: string | null;
+  matchedSignals: string[];
+  emergencyTitle: string | null;
+  emergencyInstructions: string | null;
+}
+
+export interface AiSpecialtyRecommendation {
+  specialty: string;
+  reason: string;
+  verifiedDoctorCount: number;
+}
+
+export interface AiRelatedDisease {
+  slug: string;
+  name: string;
+  category: string;
+}
+
+export interface AiRelatedMedicine {
+  slug: string;
+  genericName: string;
+  drugClass: string;
+}
+
+export interface AiChatStreamMeta {
+  isEmergency: boolean;
+  emergency: AiEmergencyInfo;
+  isPrescriptionBlocked: boolean;
+  recommendedSpecialties: AiSpecialtyRecommendation[];
+  relatedDiseases: AiRelatedDisease[];
+  relatedMedicines: AiRelatedMedicine[];
+  disclaimer: string;
+}
+
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  meta?: AiChatStreamMeta;
+}
+
+export interface AdminOverviewMetrics {
+  totalPatients: number;
+  totalDoctors: number;
+  verifiedDoctors: number;
+  pendingDoctors: number;
+  totalAppointments: number;
+  completedConsultations: number;
+  publishedDiseases: number;
+  publishedMedicines: number;
+  totalAuditLogs: number;
+}
+
+export interface AdminDoctorRecord {
+  id: string;
+  userId: string;
+  specialization: string;
+  qualifications: string[];
+  yearsOfExperience: number;
+  consultationFee: number;
+  verificationStatus: VerificationStatus;
+  verificationNotes: string | null;
+  createdAt: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    status: AccountStatus;
+    createdAt: string;
+  };
+  credentials: Array<{
+    id: string;
+    credentialType: CredentialType;
+    verificationStatus: VerificationStatus;
+    verifiedAt: string | null;
+  }>;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  userId: string | null;
+  userRole: Role | null;
+  action: string;
+  resourceType: string;
+  resourceId: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+  } | null;
+}
+
 export interface UserSummary {
   id: string;
   name: string;

@@ -1,0 +1,15 @@
+$currentUserPath = [System.Environment]::GetEnvironmentVariable("Path","User")
+$needed = @(
+  "C:\Program Files\nodejs",
+  "C:\Program Files\Git\cmd",
+  "C:\Windows\System32",
+  "C:\Windows",
+  "C:\Windows\System32\Wbem",
+  "C:\Windows\System32\WindowsPowerShell\v1.0"
+)
+$parts = ($currentUserPath -split ';') | Where-Object { $_ -and $_.Trim() -ne '' }
+foreach ($p in $needed) { if ($parts -notcontains $p) { $parts = @($p) + $parts } }
+[System.Environment]::SetEnvironmentVariable("Path", ($parts -join ';'), "User")
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+$env:Path = ($parts -join ';')
+git --version; node -v; npm -v

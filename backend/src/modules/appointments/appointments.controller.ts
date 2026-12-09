@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../config/db.js';
 import { AppError } from '../../middleware/errorHandler.js';
+import { recordRequestAudit } from '../audit/audit.service.js';
 import {
   createAppointmentSchema,
   listAppointmentsQuerySchema,
@@ -27,6 +28,13 @@ export async function createAppointment(
 
     const input = createAppointmentSchema.parse(req.body);
     const appointment = await createAppointmentWithLock(req.user.userId, input);
+
+    await recordRequestAudit(req, {
+      action: 'APPOINTMENT_CREATE',
+      resourceType: 'Appointment',
+      resourceId: appointment.id,
+      metadata: { consultationType: appointment.consultationType },
+    });
 
     res.status(201).json({
       success: true,
@@ -169,6 +177,12 @@ export async function getAppointmentById(
       throw new AppError('Access denied: You cannot view another user appointment.', 403);
     }
 
+    await recordRequestAudit(req, {
+      action: 'APPOINTMENT_VIEW',
+      resourceType: 'Appointment',
+      resourceId: record.id,
+    });
+
     res.status(200).json({
       success: true,
       appointment: serializeAppointment(record),
@@ -199,6 +213,13 @@ export async function changeAppointmentStatus(
       cancelReason: parsed.cancelReason,
     });
 
+    await recordRequestAudit(req, {
+      action: 'APPOINTMENT_STATUS_UPDATE',
+      resourceType: 'Appointment',
+      resourceId: appointment.id,
+      metadata: { targetStatus: parsed.status },
+    });
+
     res.status(200).json({
       success: true,
       appointment,
@@ -225,6 +246,12 @@ export async function rescheduleAppointment(
       appointmentId: id,
       actorUserId: req.user.userId,
       newStartTimeIso: parsed.startTime,
+    });
+
+    await recordRequestAudit(req, {
+      action: 'APPOINTMENT_RESCHEDULE',
+      resourceType: 'Appointment',
+      resourceId: appointment.id,
     });
 
     res.status(200).json({

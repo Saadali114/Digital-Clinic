@@ -86,6 +86,7 @@ model User {
   doctorProfile        DoctorProfile?
   notifications        Notification[]
   consultationMessages ConsultationMessage[]
+  auditLogs            AuditLog[]
 
   @@index([email])
   @@index([role])
@@ -255,4 +256,77 @@ model ConsultationMessage {
   createdAt             DateTime            @default(now())
 
   @@index([consultationSessionId, createdAt])
+}
+
+enum ArticleReviewStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model DiseaseArticle {
+  id                   String              @id @default(uuid())
+  slug                 String              @unique
+  name                 String
+  scientificName       String?
+  category             String
+  summary              String
+  symptoms             String[]            @default([])
+  causes               String[]            @default([])
+  riskFactors          String[]            @default([])
+  prevention           String[]            @default([])
+  whenToSeeDoctor      String
+  recommendedSpecialty String?
+  reviewStatus         ArticleReviewStatus @default(PUBLISHED)
+  reviewedBy           String?
+  lastReviewedAt       DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@index([name])
+  @@index([category])
+  @@index([reviewStatus])
+}
+
+model MedicineArticle {
+  id                   String              @id @default(uuid())
+  slug                 String              @unique
+  genericName          String
+  brandNames           String[]            @default([])
+  drugClass            String
+  summary              String
+  indications          String[]            @default([])
+  dosageGuidance       String
+  contraindications    String[]            @default([])
+  sideEffects          String[]            @default([])
+  interactions         String[]            @default([])
+  warnings             String[]            @default([])
+  requiresPrescription Boolean             @default(true)
+  reviewStatus         ArticleReviewStatus @default(PUBLISHED)
+  reviewedBy           String?
+  lastReviewedAt       DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@index([genericName])
+  @@index([drugClass])
+  @@index([reviewStatus])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userRole     Role?
+  action       String
+  resourceType String
+  resourceId   String?
+  ipAddress    String?
+  userAgent    String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([action, createdAt])
 }

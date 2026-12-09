@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
+import { recordRequestAudit } from '../modules/audit/audit.service.js';
 
 export class AppError extends Error {
   constructor(
@@ -15,7 +16,7 @@ export class AppError extends Error {
 
 export function errorHandler(
   err: Error,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -30,6 +31,13 @@ export function errorHandler(
 
   // Known application error
   if (err instanceof AppError) {
+    if (err.statusCode === 403 && req.user) {
+      void recordRequestAudit(req, {
+        action: 'ACCESS_DENIED',
+        resourceType: 'Security',
+        metadata: { path: req.originalUrl, method: req.method },
+      });
+    }
     res.status(err.statusCode).json({
       error: err.message,
       details: err.details,

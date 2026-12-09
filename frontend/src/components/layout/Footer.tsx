@@ -46,6 +46,15 @@ export function Footer() {
                 <Link href="/doctors" className="nav-link" style={{ padding: 0 }}>Find Doctors</Link>
               </li>
               <li>
+                <Link href="/diseases" className="nav-link" style={{ padding: 0 }}>Disease Encyclopedia</Link>
+              </li>
+              <li>
+                <Link href="/medicines" className="nav-link" style={{ padding: 0 }}>Medicine Reference</Link>
+              </li>
+              <li>
+                <Link href="/ai-assistant" className="nav-link" style={{ padding: 0 }}>AI Health Assistant</Link>
+              </li>
+              <li>
                 <Link href="/#how-it-works" className="nav-link" style={{ padding: 0 }}>How It Works</Link>
               </li>
               <li>

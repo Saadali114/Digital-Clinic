@@ -7,6 +7,9 @@ import { scheduleRoutes } from '../modules/schedule/schedule.routes.js';
 import { appointmentRoutes } from '../modules/appointments/appointments.routes.js';
 import { notificationRoutes } from '../modules/notifications/notifications.routes.js';
 import { consultationRoutes } from '../modules/consultations/consultations.routes.js';
+import { libraryRoutes } from '../modules/library/library.routes.js';
+import { aiRoutes } from '../modules/ai/ai.routes.js';
+import { adminRoutes } from '../modules/admin/admin.routes.js';
 import { getPublicSpecialties } from '../modules/doctors/doctors.controller.js';
 
 const apiV1Router = Router();
@@ -34,6 +37,15 @@ apiV1Router.get('/', (_req, res) => {
       schedule: '/api/v1/schedule',
       appointments: '/api/v1/appointments',
       consultations: '/api/v1/consultations',
+      library: {
+        diseases: '/api/v1/library/diseases',
+        medicines: '/api/v1/library/medicines',
+      },
+      ai: {
+        triage: '/api/v1/ai/triage',
+        stream: '/api/v1/ai/chat/stream',
+      },
+      admin: '/api/v1/admin',
       notifications: '/api/v1/notifications',
       users: '/api/v1/users/:id',
     },
@@ -47,6 +59,9 @@ apiV1Router.use('/doctors', doctorRoutes);
 apiV1Router.use('/schedule', scheduleRoutes);
 apiV1Router.use('/appointments', appointmentRoutes);
 apiV1Router.use('/consultations', consultationRoutes);
+apiV1Router.use('/library', libraryRoutes);
+apiV1Router.use('/ai', aiRoutes);
+apiV1Router.use('/admin', adminRoutes);
 apiV1Router.use('/notifications', notificationRoutes);
 apiV1Router.get('/specialties', getPublicSpecialties);
 

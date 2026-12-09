@@ -112,11 +112,27 @@ In MediConnect's monorepo architecture, the database and ORM reside exclusively 
     - `senderUserId`: UUID (Foreign Key -> `User.id`, Cascade Delete)
     - `senderName`, `senderRole` (`Role`), `content`, `createdAt`
 
+11. **DiseaseArticle** (Phase 5):
+    - `id`: UUID (Primary Key), `slug` (Unique), `name`, `scientificName`, `category`, `summary`
+    - `symptoms` (`String[]`), `causes` (`String[]`), `riskFactors` (`String[]`), `prevention` (`String[]`), `whenToSeeDoctor`, `recommendedSpecialty`
+    - `reviewStatus`: Enum (`DRAFT`, `PUBLISHED`, `ARCHIVED`), `reviewedBy`, `lastReviewedAt`
+
+12. **MedicineArticle** (Phase 5):
+    - `id`: UUID (Primary Key), `slug` (Unique), `genericName`, `brandNames` (`String[]`), `drugClass`, `summary`
+    - `indications` (`String[]`), `dosageGuidance`, `contraindications` (`String[]`), `sideEffects` (`String[]`), `interactions` (`String[]`), `warnings` (`String[]`), `requiresPrescription` (`Boolean`)
+    - `reviewStatus`: Enum (`DRAFT`, `PUBLISHED`, `ARCHIVED`), `reviewedBy`, `lastReviewedAt`
+
+13. **AuditLog** (Phase 7):
+    - `id`: UUID (Primary Key)
+    - `userId`: UUID (Nullable, Foreign Key -> `User.id`, `onDelete: SetNull`)
+    - `userRole`: `Role` (Nullable)
+    - `action`, `resourceType`, `resourceId`, `ipAddress`, `userAgent`, `metadata` (`Json`), `createdAt`
+
 ---
 
 ## 3. Migration and Connection Rules
 
 - Migrations are tracked in `backend/prisma/migrations/`.
 - `db push` is forbidden as a substitute for production migrations.
-- Applied migrations: `20261012142151_init`, `20261207084716_phase3_appointments_notifications`, and `20261207091555_phase4_online_consultations`.
+- Applied migrations: `20261012142151_init`, `20261207084716_phase3_appointments_notifications`, `20261207091555_phase4_online_consultations`, and `phase5_medical_libraries`. (Phase 7 adds `AuditLog`: run `npx prisma migrate dev --name phase7_admin_audit_logs` in `backend/`.)
 - Database connectivity verified with IPv4 Session Pooler (`aws-0-ap-south-1.pooler.supabase.com:5432`).

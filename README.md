@@ -6,10 +6,10 @@ MediConnect is an AI-powered digital clinic platform connecting patients, health
 
 ## Current Status
 
-- **Phase**: Phase 4 — Online Consultations
-- **Status**: Completed (48/48 Backend Tests Passing, Production Builds Verified)
-- **Overall Completion**: **68.6%** (24 of 35 verified feature units completed)
-- **Next Phase**: Phase 5 — Disease and Medicine Information Libraries
+- **Phase**: Phase 8 — Testing, Deployment, and Final Documentation (Completed)
+- **Status**: All Phases 0–8 Verified (Tests & Production Builds User-Confirmed)
+- **Overall Completion**: **100.0%** (36 of 36 verified feature units completed)
+- **Documentation**: See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ---
 
@@ -140,10 +140,16 @@ npm run dev:frontend
 # Web app is accessible at: http://localhost:3000
 ```
 
-### 5. Running Tests & Quality Checks
+### 5. Running Tests, E2E & Quality Checks
 ```bash
-# Run backend test suite (Vitest + Supertest)
+# Run backend unit, concurrency, privacy & API E2E tests (Vitest + Supertest)
 npm run test
+
+# Run Playwright browser E2E tests (requires running frontend & backend + `npx playwright install`)
+npm run test:e2e
+
+# Seed medical libraries (Diseases & Medicines)
+npm run prisma:seed
 
 # Run TypeScript checks across both applications
 npm run typecheck
@@ -152,6 +158,13 @@ npm run typecheck
 npm run build:backend
 npm run build:frontend
 ```
+
+### 6. Documentation Index
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE.md)
+- [API & WebSocket Contract](docs/API.md)
+- [Deployment & Secrets Guide](docs/DEPLOYMENT.md)
+- [End-User & Clinical Operations Guide](docs/USER_GUIDE.md)
 
 ---
 

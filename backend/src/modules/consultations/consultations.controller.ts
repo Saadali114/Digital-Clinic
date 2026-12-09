@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { AppError } from '../../middleware/errorHandler.js';
+import { recordRequestAudit } from '../audit/audit.service.js';
 import {
   endConsultationSchema,
   sendConsultationMessageSchema,
@@ -29,6 +30,12 @@ export async function getConsultationRoom(
       appointmentId,
       req.user.userId
     );
+
+    await recordRequestAudit(req, {
+      action: 'CONSULTATION_ROOM_VIEW',
+      resourceType: 'ConsultationSession',
+      resourceId: consultation.id,
+    });
 
     res.status(200).json({
       success: true,
@@ -86,6 +93,12 @@ export async function updateConsultationNotes(
       parsed
     );
 
+    await recordRequestAudit(req, {
+      action: 'CONSULTATION_NOTES_SAVE',
+      resourceType: 'ConsultationSession',
+      resourceId: consultation.id,
+    });
+
     res.status(200).json({
       success: true,
       consultation,
@@ -111,6 +124,12 @@ export async function endConsultation(
       req.user.userId,
       parsed
     );
+
+    await recordRequestAudit(req, {
+      action: 'CONSULTATION_END',
+      resourceType: 'ConsultationSession',
+      resourceId: consultation.id,
+    });
 
     broadcastConsultationEvent(appointmentId, {
       type: 'session-status',
@@ -169,6 +188,12 @@ export async function getPatientMedicalRecordHistory(
     }
 
     const records = await listPatientConsultationHistory(req.user.userId);
+
+    await recordRequestAudit(req, {
+      action: 'MEDICAL_HISTORY_VIEW',
+      resourceType: 'ConsultationSession',
+      metadata: { recordCount: records.length },
+    });
 
     res.status(200).json({
       success: true,

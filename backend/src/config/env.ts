@@ -11,6 +11,9 @@ const envSchema = z.object({
   AUTH_SECRET: z.string().min(32, 'AUTH_SECRET must be at least 32 characters long').default(
     'mediconnect_default_secret_key_at_least_32_characters_long_min'
   ),
+  AI_PROVIDER_API_KEY: z.string().optional(),
+  AI_PROVIDER_BASE_URL: z.string().url().optional(),
+  AI_MODEL: z.string().default('gpt-4o-mini'),
 });
 
 const parsed = envSchema.safeParse(process.env);

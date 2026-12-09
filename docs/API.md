@@ -318,9 +318,45 @@ Authenticated WebSocket signaling channel (`mediconnect_session` cookie or Beare
 
 ---
 
-## 8. Planned Endpoints (Future Phases)
+## 8. Medical Information Libraries (`/api/v1/library`)
 
-- **Phase 5**: `/api/v1/library/diseases`, `/api/v1/library/medicines`
-- **Phase 6**: `/api/v1/ai/triage`, `/api/v1/ai/chat`
-- **Phase 7**: `/api/v1/admin/doctors/:id/verify`, `/api/v1/admin/audit-logs`
+### `GET /api/v1/library/diseases`
+Returns paginated `PUBLISHED` disease articles with category list and filtering by `search`, `category`, A–Z `letter`, `page`, and `limit`.
+
+### `GET /api/v1/library/diseases/:slugOrId`
+Retrieves a single `PUBLISHED` disease article by `slug` or `id` (`404` for `DRAFT`, `ARCHIVED`, or nonexistent entries).
+
+### `GET /api/v1/library/medicines`
+Returns paginated `PUBLISHED` medicine monographs with `drugClasses` list and filtering by `search` (generic, brand name, drug class), `drugClass`, A–Z `letter`, `prescription` (`all` | `rx` | `otc`), `page`, and `limit`.
+
+### `GET /api/v1/library/medicines/:slugOrId`
+Retrieves a single `PUBLISHED` medicine monograph by `slug` or `id` (`404` for `DRAFT`, `ARCHIVED`, or nonexistent entries).
+
+---
+
+## 9. AI Health Assistant & Safety Guardrails (`/api/v1/ai`)
+
+### `POST /api/v1/ai/triage`
+Rate-limited JSON triage endpoint (`message`, `history[]`). Runs deterministic emergency red-flag detection (`detectEmergencyRedFlags`), prescription/dosage refusal guardrails, PHI scrubbing (`scrubPhiFromText`), specialist routing, and published medical library matching.
+
+### `POST /api/v1/ai/chat/stream`
+Rate-limited Server-Sent Events (`text/event-stream`) endpoint emitting `meta` (emergency status, prescription guardrail flag, recommended specialists, related articles, persistent disclaimer), `delta` text chunks, and `done`. Streams from an external OpenAI-compatible LLM when `AI_PROVIDER_API_KEY` is set, or from the built-in structured clinical triage engine.
+
+---
+
+## 10. Admin Tools, Security & Audit Logs (`/api/v1/admin`)
+
+All endpoints require authentication (`ADMIN` or `SUPER_ADMIN` role).
+
+### `GET /api/v1/admin/overview`
+Returns anonymized platform counts (patients, verified/pending doctors, appointments, completed consultations, published articles, audit log count) with zero PHI leakage.
+
+### `GET /api/v1/admin/doctors` & `PATCH /api/v1/admin/doctors/:doctorProfileId/verify`
+Lists doctor profiles and credentials for license review, and updates `verificationStatus` (`VERIFIED`, `REJECTED`, `PENDING`) + `verificationNotes`, notifies the practitioner, and logs `ADMIN_DOCTOR_VERIFY`.
+
+### `GET / POST / PATCH / DELETE /api/v1/admin/library/diseases` & `/medicines`
+Full Admin CMS CRUD for `DiseaseArticle` and `MedicineArticle` (`DRAFT`, `PUBLISHED`, `ARCHIVED`), logging `ADMIN_LIBRARY_CREATE`, `ADMIN_LIBRARY_UPDATE`, and `ADMIN_LIBRARY_DELETE`.
+
+### `GET /api/v1/admin/audit-logs`
+Paginated immutable `AuditLog` viewer supporting `action`, `resourceType`, and `userId` filters.
 

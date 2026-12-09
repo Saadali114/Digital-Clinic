@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { assertPatientOwnership } from '../../middleware/rbac.js';
 import { AppError } from '../../middleware/errorHandler.js';
 import { prisma } from '../../config/db.js';
+import { recordRequestAudit } from '../audit/audit.service.js';
 
 export async function getUserById(
   req: Request,
@@ -35,6 +36,12 @@ export async function getUserById(
     if (!user) {
       throw new AppError('User not found.', 404);
     }
+
+    await recordRequestAudit(req, {
+      action: 'PATIENT_PROFILE_VIEW',
+      resourceType: 'User',
+      resourceId: user.id,
+    });
 
     res.status(200).json({
       success: true,
